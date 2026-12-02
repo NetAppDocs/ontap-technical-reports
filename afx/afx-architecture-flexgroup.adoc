@@ -35,6 +35,6 @@ image:image23.png["Image"]
 
 [cols="1,1",frame=none,grid=none]
 |===
-| link:afx-architecture-feature-support.html[Previous: ONTAP feature support changes]
+| link:afx-architecture-fabricpool.html[Previous: FabricPool tiering]
 >| link:afx-architecture-volume-moves.html[Next: Volume moves]
 |===

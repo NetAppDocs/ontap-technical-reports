@@ -41,7 +41,8 @@ a|
 
 a|
 * 8 (9.17.1)
-* 32 (9.19.1GA)
+* 32 (9.19.1GA, reduced feature set)
+* 32 (9.19.1P5, most features; see link:afx-architecture-cluster-scale.html#32-node-feature-exceptions[32-node feature exceptions])
 
 | Total capacity
 a|
@@ -112,6 +113,7 @@ a|
 a|
 * ~4 million (FlexVol)
 * ~2 million (FlexGroup)
+* ~25 million (9.20.1 and later, with maxdirsize set to 4GB)**
 
 | SnapMirror concurrent transfers
 a|
@@ -165,9 +167,20 @@ a|
 | Maximum number of FlexCache per origin
 a|
 * 100
+* 200 (9.20.1 and later)
 
 a|
 * 100
+* 200 (9.20.1 and later)
+
+| Maximum number of write-back FlexCache per origin
+a|
+* 10
+* 50 (9.20.1 and later)
+
+a|
+* 10
+* 50 (9.20.1 and later)
 
 | Max number of FlexCache (node)
 a|
@@ -180,6 +193,8 @@ a|
 
 [.small]
 _*FlexGroup maximum size will be limited to 32PB physical size._
+
+_**Large directory support is disabled by default. It requires enabling public directory index transfer and increasing the volume maxdirsize from the default 320MB to 4GB. SnapMirror Synchronous, SVM migrate, and logical directory replication are not supported on volumes with this feature enabled._
 
 [cols="1,1",frame=none,grid=none]
 |===

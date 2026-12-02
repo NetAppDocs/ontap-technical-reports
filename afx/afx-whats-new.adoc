@@ -16,7 +16,36 @@ This section covers the latest updates for NetApp AFX and will be updated for ea
 
 Latest release: 
 
-ONTAP 9.19.1GA (as of August 2026)
+ONTAP 9.20.1RC1 (as of December 2026)
+
+=== ONTAP 9.20.1RC1
+
+New features and enhancements in NetApp AFX:
+
+* link:afx-architecture-fabricpool.html[FabricPool tiering] enabled by default, with scale, performance, and stability improvements
+* link:afx-performance.html#aggressive-read-ahead[Adaptive cross-file sequential read], which automatically detects directories that benefit from cross-file prefetching and sizes prefetching based on the platform
+* link:afx-performance.html#nfsv3-mpio-9201[Multipath IO (MPIO) reads for NFSv3], previously available only for NFSv4.1
+* link:afx-limits.html[Large directory support] for up to approximately 25 million files per directory (4GB maximum directory size; disabled by default)
+* link:afx-limits.html[FlexCache scale increases] to 200 caches per origin and 50 write-back caches per origin
+* Improved FlexGroup capacity management, with service-level-based automatic provisioning and capacity balancing improvements
+* Automatic Dedupe Scheduler improvements, allowing up to 8 concurrent background deduplication sessions per node when client I/O headroom exists
+* Storage efficiency reporting based on reducible data only (data reduction ratio)
+* SnapMirror active sync and SnapMirror Synchronous scale increase from 400 to 600 volumes per HA pair
+* SnapMirror Cloud in-place restore to the original FlexVol volume
+* Consistency group LockVault (non-SnapLock source consistency groups to SnapLock destination consistency groups)
+* Autonomous Ransomware Protection (ARP/AI) alert-only mode, which decouples detection and alerting from ARP-managed snapshots
+* Multi-admin verification approval groups using Microsoft Entra ID, ADFS, or Active Directory groups
+* FPolicy support for NFSv4.2 extended attribute and security label events, and for ONTAP S3 object events on NAS buckets
+* ONTAP S3 scheduled (fast) bucket delete for lifecycle-based workloads and initial S3 checksum support
+
+NOTE: Upgrading 32-node AFX clusters to ONTAP 9.20.1RC releases is not supported. Wait for an approved 9.20.1 release before upgrading 32-node clusters.
+
+=== ONTAP 9.19.1 patch releases
+
+* *ONTAP 9.19.1P3*: link:afx-architecture-fabricpool.html[FabricPool tiering] is supported for production use on newly installed ONTAP 9.19.1 clusters, with StorageGRID or ONTAP S3 as the capacity tier.
+* *ONTAP 9.19.1P5*: link:afx-architecture-cluster-scale.html#cluster-scale-and-expansion[32-node enterprise feature set]. Qualification expands 32-node AFX clusters from the reduced feature set in 9.19.1GA to most ONTAP 9.19.1 features, and adds support for the Cisco Nexus 9808 cluster switch. See link:afx-architecture-cluster-scale.html#32-node-feature-exceptions[32-node feature exceptions].
+
+=== ONTAP 9.19.1GA
 
 New features in NetApp AFX:
 
@@ -32,6 +61,7 @@ New features in NetApp AFX:
 [options="header"]
 |===
 | Version | Date | Document version history
+| Version 1.2 | December 2026 | Updated this technical report for ONTAP 9.19.1 patch releases and ONTAP 9.20.1RC1. Added a FabricPool tiering page, 32-node enterprise feature set details for 9.19.1P5, Cisco Nexus 9808 support, 9.20.1 performance and limit changes, and corrected FabricPool and SnapMirror active sync support statements.
 | Version 1.1 | August 2026 | Updated this technical report for ONTAP 9.19.1GA. Covers new AFX features, 32-node and 32PB scale, AFX 1K and AFX 2K performance and hardware, cluster switch and shelf sizing, updated platform limits, a performance benchmark tips page, and additional links to product documentation.
 | Version 1.0 | June 2026 | Initial release
 |===

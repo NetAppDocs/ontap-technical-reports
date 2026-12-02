@@ -115,6 +115,12 @@ With these options enabled, link:https://support.dvsus.com/hc/en-us/articles/212
 
 While cross-file sequential read is primarily designed for media workloads, other readheavy workloads with predictable access patterns and file names - such as AI training and inference - can also benefit.
 
+=== Adaptive cross-file sequential read in ONTAP 9.20.1
+
+In ONTAP 9.19.1, cross-file sequential read had to be configured manually on each volume, and it always prefetched a fixed number of files. ONTAP 9.20.1 adds an `adaptive_cross_file_sequential_read` mode that automatically detects directories that benefit from cross-file prefetching, and calculates how many files to prefetch at runtime based on the node's CPU, memory, and disk read bandwidth. New FlexVol and FlexGroup volumes created on ONTAP 9.20.1 use this mode by default. Volumes created in 9.19.1 keep their existing `-aggressive-readahead-mode` setting after upgrade. Cross-file sequential read applies to NFS and SMB workloads.
+
+To disable it on a volume, set `-aggressive-readahead-mode none` (advanced privilege).
+
 === Considerations and caveats
 
 * Shared buffer cache – Aggressive read ahead uses the same buffer cache as other volumes on the node. Enabling it may affect read performance for other volumes on that node.
@@ -160,6 +166,11 @@ An improvement of how we replicate NVLOG data used for HA failover functionality
 NFSv4.1 traditionally serializes all OPEN and CLOSE operations, with a cluster node processing them one at a time before they can be sent from the network to WAFL. ONTAP 9.18.1 introduces Concurrent Open Close (COC), which eliminates network serialization by changing how race conditions are resolved, which removes OPEN/CLOSE bottlenecks seen in prior releases.
 
 All of these changes – along with the architecture changes brought about in AFX – have made it possible to improve the overall NFSv4.1 performance in ONTAP 9.18.1.
+
+[[nfsv3-mpio-9201]]
+==== Multipath IO reads for NFSv3 in ONTAP 9.20.1
+
+In ONTAP 9.20.1, the MPIO read path that was introduced for NFSv4.1 in 9.18.1 also applies to NFSv3. MPIO determines large-block read throughput more than the NFS version does: in internal testing, large sequential reads improved by 38–48% for both NFSv3 and NFSv4.1 with MPIO. MPIO falls back to the standard read path when the file's inode is not cached or the network threads are busy, so it provides less benefit for metadata-heavy workloads such as EDA and software builds.
 
 === Sequential IO results
 

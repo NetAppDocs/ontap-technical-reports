@@ -89,8 +89,10 @@ Port counts per switch:
 | Combined 400GbE ports required (per switch) | Switch
 | Fits in 32 ports (30 usable after ISL) | Cisco Nexus 9332D-GX2B (1U, 32 x 400GbE)
 | Fits in 64 ports (62 usable after ISL) | Cisco Nexus 9364D-GX2A (2U, 64 x 400GbE)
-| More than 64 ports | Cisco Nexus 9808, or as specified in link:https://hwu.netapp.com[Hardware Universe^]
+| More than 64 ports | Cisco Nexus 9808 (ONTAP 9.19.1P5 and later), or as specified in link:https://hwu.netapp.com[Hardware Universe^]
 |===
+
+NOTE: The Cisco Nexus 9808 was qualified as part of the 32-node enterprise feature set in ONTAP 9.19.1P5. Earlier ONTAP 9.19.1 releases support only the Cisco Nexus 9332D-GX2B and 9364D-GX2A.
 
 ==== 32-node clusters
 
