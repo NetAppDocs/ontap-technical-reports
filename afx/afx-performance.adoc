@@ -170,7 +170,7 @@ All of these changes – along with the architecture changes brought about in AF
 [[nfsv3-mpio-9201]]
 ==== Multipath IO reads for NFSv3 in ONTAP 9.20.1
 
-In ONTAP 9.20.1, the MPIO read path that was introduced for NFSv4.1 in 9.18.1 also applies to NFSv3. MPIO determines large-block read throughput more than the NFS version does: in internal testing, large sequential reads improved by 38–48% for both NFSv3 and NFSv4.1 with MPIO. MPIO falls back to the standard read path when the file's inode is not cached or the network threads are busy, so it provides less benefit for metadata-heavy workloads such as EDA and software builds.
+In ONTAP 9.20.1, the MPIO read path that was introduced for NFSv4.1 in 9.18.1 also applies to NFSv3. MPIO determines large-block read throughput more than the NFS version does: in NetApp internal lab testing, large sequential reads improved by 38–48% for both NFSv3 and NFSv4.1 with MPIO. These results come from a controlled lab configuration and are not a performance guarantee. Actual gains depend on hardware, network, client, and workload characteristics, and your results may differ. MPIO falls back to the standard read path when the file's inode is not cached or the network threads are busy, so it provides less benefit for metadata-heavy workloads such as EDA and software builds.
 
 === Sequential IO results
 

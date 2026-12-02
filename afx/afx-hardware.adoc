@@ -92,7 +92,7 @@ Port counts per switch:
 | More than 64 ports | Cisco Nexus 9808 (ONTAP 9.19.1P5 and later), or as specified in link:https://hwu.netapp.com[Hardware Universe^]
 |===
 
-NOTE: The Cisco Nexus 9808 was qualified as part of the 32-node enterprise feature set in ONTAP 9.19.1P5. Earlier ONTAP 9.19.1 releases support only the Cisco Nexus 9332D-GX2B and 9364D-GX2A.
+NOTE: The Cisco Nexus 9808 is supported in ONTAP 9.19.1P5 and later. Earlier ONTAP 9.19.1 releases support only the Cisco Nexus 9332D-GX2B and 9364D-GX2A.
 
 ==== 32-node clusters
 

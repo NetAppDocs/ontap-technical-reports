@@ -61,7 +61,7 @@ New features in NetApp AFX:
 [options="header"]
 |===
 | Version | Date | Document version history
-| Version 1.2 | December 2026 | Updated this technical report for ONTAP 9.19.1 patch releases and ONTAP 9.20.1RC1. Added a FabricPool tiering page, 32-node enterprise feature set details for 9.19.1P5, Cisco Nexus 9808 support, 9.20.1 performance and limit changes, and corrected FabricPool and SnapMirror active sync support statements.
+| Version 1.2 | December 2026 | Updated this technical report for ONTAP 9.19.1 patch releases and ONTAP 9.20.1RC1. Added a FabricPool tiering page, 32-node enterprise feature set details for 9.19.1P5, Cisco Nexus 9808 support, 9.20.1 performance and limit changes, and updated FabricPool and SnapMirror active sync support statements.
 | Version 1.1 | August 2026 | Updated this technical report for ONTAP 9.19.1GA. Covers new AFX features, 32-node and 32PB scale, AFX 1K and AFX 2K performance and hardware, cluster switch and shelf sizing, updated platform limits, a performance benchmark tips page, and additional links to product documentation.
 | Version 1.0 | June 2026 | Initial release
 |===
