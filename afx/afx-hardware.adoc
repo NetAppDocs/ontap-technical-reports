@@ -60,7 +60,7 @@ NetApp AFX still makes use of backend cluster switches for intracluster communic
 
 * 400GbE support
 * New HA VLAN
-* For more information, see the link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html[Cisco switches data sheet^].
+* For more information, see the link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html[Cisco Nexus 9300-GX2 data sheet^] (9332D-GX2B and 9364D-GX2A) and the link:https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html[Cisco N9800 Series data sheet^] (9808).
 
 *NetApp AFX cluster switches*
 
@@ -98,6 +98,8 @@ NOTE: The Cisco Nexus 9808 is supported in ONTAP 9.19.1P5 and later. Earlier ONT
 
 A 32-node cluster (the current node maximum; see link:afx-limits.html[Maximums and limits]) consumes 32 × 400GbE ports per switch on AFX 1K and 96 × 400GbE ports per switch on AFX 2K (32 × 3), before shelves.
 
+32-node clusters require a node-to-shelf ratio of no more than 4:1 with TLC drives (at least 8 shelves) or 2:1 with QLC drives (at least 16 shelves). The shelf counts in the following tables assume TLC drives. A 32-node AFX 1K cluster with QLC drives needs at least 64 switch ports (32 node ports plus 32 shelf ports), which exceeds the 62 usable ports on the Cisco Nexus 9364D-GX2A.
+
 [options="header"]
 |===
 | Switch | AFX 1K (32 nodes) | AFX 2K (32 nodes)
@@ -124,13 +126,13 @@ For the latest supported switch models and limits, see link:https://hwu.netapp.c
 
 NetApp AFX currently only supports NVMe attached SSDs in the following sizes:
 
-* 15.3TB
-* 30.1TB
-* 60.6TB
+* 15.3TB (TLC)
+* 30.6TB (QLC)
+* 61.4TB (QLC)
 
 === TLC vs. QLC
 
-NetApp AFX can leverage both TLC and QLC flash types. The 15.3TB drives are TLC models, while drives larger than 30.1TB will be QLC. Regardless of media type, the NVIDIA SuperPod certification performance standards can be met.
+NetApp AFX can leverage both TLC and QLC flash types. The 15.3TB drives are TLC models, while the 30.6TB and 61.4TB drives are QLC. TLC and QLC drives cannot be mixed in an AFX cluster, and drive capacities cannot be mixed in the Storage Availability Zone. Both TLC and QLC configurations can meet NVIDIA DGX SuperPOD storage performance requirements. In NetApp testing, AFX 1K configurations with one or two TLC shelves, or two QLC shelves, exceeded the requirements for one DGX SuperPOD scalable unit. For validated configurations, see link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159595-nva-1184-superpod-gb300-afx-design-guide.pdf[NVA-1184: NetApp AFX Storage Systems with NVIDIA DGX SuperPOD and NVIDIA DGX GB300 Systems^] and link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159592-nva-1185-superpod-b300-afx-design-guide.pdf[NVA-1185: NetApp AFX Storage Systems with NVIDIA DGX SuperPOD and NVIDIA DGX B300 Systems^].
 
 All drives used with NetApp AFX are performance-rated drives, and both QLC and TLC will perform nearly identically for read traffic. QLC lags a bit behind write performance as compared to TLC and can experience slightly more wear-leveling with write-heavy workloads. 
 

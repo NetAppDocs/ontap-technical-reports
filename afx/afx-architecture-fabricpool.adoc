@@ -10,16 +10,16 @@ summary: "Learn how FabricPool tiering works on NetApp AFX, which releases suppo
 :imagesdir: ../media/afx/
 
 [.lead]
-Beginning with ONTAP 9.19.1, NetApp AFX supports FabricPool to tier inactive (cold) data from the Storage Availability Zone to a lower-cost object storage capacity tier.
+Beginning with ONTAP 9.19.1P3, NetApp AFX supports FabricPool to tier inactive (cold) data from the Storage Availability Zone to a lower-cost object storage capacity tier. FabricPool was available as a Technology Preview in ONTAP 9.19.1GA.
 
 [[fabricpool-release-support]]
 == Release support
 
 FabricPool on AFX was delivered in stages:
 
-* *ONTAP 9.19.1GA*: Technology Preview only. The feature was hidden and required explicit enablement; it was not supported for production use.
+* *ONTAP 9.19.1GA*: Technology Preview only. The feature required explicit enablement and was not supported for production use.
 * *ONTAP 9.19.1P3 and later*: Production support for FabricPool on AFX.
-* *ONTAP 9.20.1*: FabricPool on AFX is enabled by default, with continued scale, performance, and stability improvements.
+* *ONTAP 9.20.1*: FabricPool is available by default on AFX, with no separate enablement step, and includes scale, performance, and stability improvements. FabricPool still requires a cluster that was newly installed with ONTAP 9.19.1 or later. No data is tiered until you configure an object store and set a tiering policy on each volume; the default tiering policy is `none`.
 
 [[how-fabricpool-differs-on-afx]]
 == How FabricPool differs on AFX

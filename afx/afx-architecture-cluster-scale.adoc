@@ -40,7 +40,7 @@ Unified ONTAP clusters support up to 24 nodes and each node that is added must a
 
 image:image30.png["Image"]
 
-NetApp AFX supports larger scale for clusters. Starting in 9.19.1, AFX clusters can reach 32 nodes in a single cluster. In ONTAP 9.19.1GA, 32-node clusters support a reduced feature set. Beginning with ONTAP 9.19.1P5, 32-node clusters support most ONTAP 9.19.1 features (see <<32-node-feature-exceptions>>). And because all nodes can see and access all disks, they can all share the performance and capacity (up to 32PB as of ONTAP 9.19.1) of those drives so that there is never any stranded resource. Volume moves don't require copies, so ONTAP is able to automatically move volumes to newly added nodes to ensure evenly distributed node utilization, while capacity is evenly distributed via the Storage Availability Zone.
+NetApp AFX supports larger scale for clusters. Starting in 9.19.1, AFX clusters can reach 32 nodes in a single cluster. In ONTAP 9.19.1GA, 32-node clusters support a limited feature set. Beginning with ONTAP 9.19.1P5, 32-node clusters support most ONTAP 9.19.1 features (see <<32-node-feature-exceptions>>). And because all nodes can see and access all disks, they can all share the performance and capacity (up to 32PB as of ONTAP 9.19.1) of those drives so that there is never any stranded resource. Volume moves don't require copies, so ONTAP is able to automatically move volumes to newly added nodes to ensure evenly distributed node utilization, while capacity is evenly distributed via the Storage Availability Zone.
 
 *NetApp AFX – added scale considerations*
 
@@ -51,10 +51,11 @@ image:image31.png["Image"]
 
 The following exceptions apply to AFX clusters larger than 8 nodes, up to 32 nodes, running ONTAP 9.19.1P5:
 
-* SnapMirror active sync is supported only on 4-node AFX clusters.
 * SnapMirror Synchronous is supported on clusters of up to 24 nodes.
 * SVM data mobility (SVM migrate) is not supported.
 * Consistency groups, SnapLock, SnapMirror Cloud, and Data Infrastructure Insights are not qualified at 32 nodes in ONTAP 9.19.1P5.
+
+SnapMirror active sync is supported only on 4-node AFX clusters at any release; see link:afx-architecture-feature-support.html[ONTAP feature support changes].
 
 32-node AFX 1K clusters installed with ONTAP 9.19.1RC0 must upgrade to 9.19.1GA before upgrading to 9.19.1P5. Upgrading 32-node clusters to ONTAP 9.20.1RC releases is not supported; wait for an approved 9.20.1 release.
 

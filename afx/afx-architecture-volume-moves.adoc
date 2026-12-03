@@ -45,6 +45,8 @@ NetApp AFX's zero-copy volume move functionality means that it can rebalance vol
 
 In NetApp AFX running ONTAP 9.18.1 and later, node, HA pair, and volume utilization is being constantly monitored, while performance data is collected and analyzed. If a node's utilization falls outside of the defined thresholds, then ONTAP will automatically select a volume to move to a less utilized node in an effort to keep balanced performance across the cluster.
 
+Beginning with ONTAP 9.20.1, unified ONTAP AFF clusters can also rebalance FlexVol volumes automatically based on space and performance (intra-cluster rebalancing). Because those moves copy data between aggregates, they take longer and require free space on the destination. AFX does not use this feature: its volume moves don't copy data, and the Storage Availability Zone already shares capacity across all nodes, so AFX balances volumes on performance alone.
+
 *Performance-driven volume moves in NetApp AFX – high utilization triggers a volume move*
 
 image:image28.png["Image"]

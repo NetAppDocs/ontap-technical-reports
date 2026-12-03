@@ -33,6 +33,23 @@ In addition, AFX enables Advanced Capacity Balancing by default for FlexGroup vo
 
 image:image23.png["Image"]
 
+[[flexgroup-9201]]
+== FlexGroup changes in ONTAP 9.20.1
+
+ONTAP 9.20.1 adds storage profiles to FlexGroup provisioning. Specify `-storage-profile` with `volume create` (or the storage profile setting in System Manager and the REST API) to choose one of two profiles:
+
+* *standard* -- The existing AFX behavior. ONTAP creates 10 constituents per node and reduces that count for smaller FlexGroup volumes so that each constituent meets the 100GB minimum recommended size.
+* *performance* -- ONTAP always creates the full 10 constituents per node, so the FlexGroup volume must be at least 100GB × 10 × the number of nodes (for example, 4TB on a 4-node cluster). Creates below that size fail rather than using fewer constituents. ONTAP also attaches a predefined QoS policy group with a minimum throughput floor and no ceiling, so the volume is prioritized under contention. This profile cannot be combined with a custom QoS policy group.
+
+In ONTAP 9.20.1, the storage profile is set at creation and cannot be changed afterward.
+
+ONTAP 9.20.1 also calculates how much space would be reclaimed by deleting a set of snapshots on a FlexGroup volume. Use `volume snapshot compute-reclaimable`, the *Calculate Reclaimable Space* action in System Manager, or the REST API, which runs the calculation as an asynchronous job. Keep the following in mind:
+
+* The result is the space freed by deleting all of the specified snapshots together, not the sum of each snapshot's individual value.
+* A request can include up to 256 snapshots, and only one calculation runs per volume at a time.
+* Calculations are not supported on FlexCache origin or cache volumes.
+* All nodes in the cluster must run ONTAP 9.20.1.
+
 [cols="1,1",frame=none,grid=none]
 |===
 | link:afx-architecture-fabricpool.html[Previous: FabricPool tiering]
