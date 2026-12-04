@@ -12,7 +12,7 @@ summary: "These technical reports provide an overview of applications and databa
 :imagesdir: ./media/
 
 [.lead]
-ONTAP is the foundation for data management and data protection for many enterprise application and database technologies. The following technical reports provide guidance on NetApp recommended practices and implementation procedures for Microsoft SQL Server, MySQL, Oracle, PostgreSQL, SAP HANA and Epic.
+ONTAP is the foundation for data management and data protection for many enterprise application and database technologies. The following technical reports provide guidance on NetApp recommended practices and implementation procedures for Microsoft SQL Server, MySQL, Oracle, PostgreSQL, and SAP HANA.
 
 == Microsoft SQL Server
 SQL Server is the foundation of Microsoft's data platform, delivering mission-critical performance with in-memory technologies and faster insights on any data, whether on the premises or in the cloud.
@@ -84,6 +84,3 @@ This documentation replaces the previously published technical report _TR-4770: 
 == SAP HANA
 link:https://docs.netapp.com/us-en/netapp-solutions-sap/[SAP HANA database solutions on ONTAP^]
 Best practices for configuring, managing and automating SAP solutions can be found on the NetApp SAP Solutions page.
-
-[NOTE]
-This documentation replaces the previously published technical report _TR-3923: NetApp best practices for Epic_.

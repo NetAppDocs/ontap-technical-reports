@@ -1,0 +1,73 @@
+---
+sidebar: sidebar
+permalink: afx/afx-architecture-fabricpool.html
+keywords: netapp afx, fabricpool, tiering, capacity tier, object store, storagegrid, ontap s3
+summary: "Learn how FabricPool tiering works on NetApp AFX, which releases support it, and the requirements and limitations that differ from unified ONTAP."
+---
+
+= FabricPool tiering
+:icons: font
+:imagesdir: ../media/afx/
+
+[.lead]
+Beginning with ONTAP 9.19.1P3, NetApp AFX supports FabricPool to tier inactive (cold) data from the Storage Availability Zone to a lower-cost object storage capacity tier. FabricPool was available as a Technology Preview in ONTAP 9.19.1GA.
+
+[[fabricpool-release-support]]
+== Release support
+
+FabricPool on AFX was delivered in stages:
+
+* *ONTAP 9.19.1GA*: Technology Preview only. The feature required explicit enablement and was not supported for production use.
+* *ONTAP 9.19.1P3 and later*: Production support for FabricPool on AFX.
+* *ONTAP 9.20.1*: FabricPool is available by default on AFX, with no separate enablement step, and includes scale, performance, and stability improvements. FabricPool still requires a cluster that was newly installed with ONTAP 9.19.1 or later. No data is tiered until you configure an object store and set a tiering policy on each volume; the default tiering policy is `none`.
+
+[[how-fabricpool-differs-on-afx]]
+== How FabricPool differs on AFX
+
+FabricPool on AFX keeps the same core behavior as unified ONTAP: tiering is automatic, policy-driven, and transparent to clients, and storage efficiency savings are preserved when data moves between tiers. However, because AFX has no physical aggregates and volumes move between nodes without copying data, several aspects of FabricPool work differently.
+
+[options="header"]
+|===
+| Area | Unified ONTAP | NetApp AFX
+| Object store scope | Configured and attached per aggregate | Configured once for the entire cluster; one object store configuration per cluster
+| Attach workflow | `storage aggregate object-store attach` per aggregate | `cluster object-store config create` creates the configuration and attaches the whole cluster in one step
+| Default tiering policy after attach | Commonly `snapshot-only` | `none`; you must set a tiering policy on each volume to tier data
+| Supported capacity tiers | StorageGRID, ONTAP S3, and public cloud providers | StorageGRID and ONTAP S3 only
+| Temperature tracking | Per aggregate block, with a separate cooling scan | Per volume block, with cooling integrated into the tiering scan
+| Volume moves | Cold data is owned by the destination aggregate after a move | Zero-copy volume moves leave tiered objects in place in the capacity tier
+|===
+
+To enable tiering on a volume after the object store is configured, set a tiering policy:
+
+----
+AFX::> volume modify -vserver <svm> -volume <volume> -tiering-policy <auto|snapshot-only|all>
+----
+
+Tiered capacity is reported along with the Storage Availability Zone capacity in `cluster space show`.
+
+[[fabricpool-requirements]]
+== Requirements
+
+* FabricPool on AFX can only be configured on clusters that were newly installed with ONTAP 9.19.1 or later. Clusters that were upgraded from ONTAP 9.18.1 or earlier use an older on-disk block format and cannot enable FabricPool. There is no on-disk format upgrade path.
+* All nodes in the cluster must run a FabricPool-capable release. FabricPool cannot be created on a cluster with mixed release versions, and nodes running earlier releases cannot join a cluster with FabricPool enabled.
+* The capacity tier must be NetApp StorageGRID or ONTAP S3.
+
+[[fabricpool-limitations]]
+== Limitations and considerations
+
+* *One-way configuration*: After the object store configuration is created, it cannot be deleted, and the cluster cannot be detached from the object store. This is the same detach behavior as unified ONTAP.
+* *Revert*: You cannot revert a cluster with FabricPool configured to a release that does not support FabricPool on AFX.
+* *Single object store*: Only one object store configuration per cluster is supported. FabricPool Mirror and MetroCluster are not supported.
+* *Public cloud*: Tiering to public cloud object stores (AWS, Azure, Google Cloud) is not supported.
+* *Volume moves*: Optimized (copy-based) volume moves to the capacity tier are not supported. Standard zero-copy volume moves are supported.
+* *Unsupported FabricPool features*: Object tagging, cloud data reporting (inactive data reporting) workflows, and capacity tier space balancing are not supported.
+* *Capacity tier scale*: Capacity tier space scales with the number of nodes in the cluster. Smaller clusters have a lower maximum capacity tier size than larger clusters.
+* *Automation*: Scripts written for the aggregate-level `storage aggregate object-store` commands in unified ONTAP must be updated to use the cluster-level object store commands on AFX.
+
+For information about FabricPool concepts and tiering policies, see link:https://docs.netapp.com/us-en/ontap/concepts/fabricpool-concept.html[FabricPool in ONTAP^].
+
+[cols="1,1",frame=none,grid=none]
+|===
+| link:afx-architecture-feature-support.html[Previous: ONTAP feature support changes]
+>| link:afx-architecture-flexgroup.html[Next: FlexGroup management improvements]
+|===

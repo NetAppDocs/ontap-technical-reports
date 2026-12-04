@@ -19,7 +19,7 @@ ONTAP uses NVRAM as a staging to protect incoming writes to a cluster. Each node
 
 The NVRAM contents are also constantly replicating between HA pairs, which further helps protect data consistency, because in the event of a node failure, the NVRAM contents will be preserved on the surviving node and be committed to disk.
 
-In unified ONTAP clusters, the NVRAM cards between HA pairs are connected directly to one another. NetApp AFX moves NVRAM replication to the backend cluster network. As a result, HA partner nodes don't have such a strict distance requirement for nodes. Instead, HA pairs can be separated up to the maximum distance of ethernet.
+In unified ONTAP clusters, the NVRAM cards between HA pairs are connected directly to one another. NetApp AFX moves NVRAM replication to the backend cluster network. As a result, HA partner nodes don't have such a strict distance requirement for nodes. Instead, HA partners can sit in different racks or rows, within the cable and optic distances supported by the backend cluster switches. For supported cabling, see the link:https://docs.netapp.com/us-en/ontap-afx/install-setup/afx-cable-overview.html[AFX cabling documentation^] and link:https://hwu.netapp.com[Hardware Universe^].
 
 *NetApp AFX NVRAM replication*
 
@@ -50,7 +50,7 @@ With NetApp AFX, node failovers take on some different behaviors.
 
 * Since nodes don't own disks and there are no physical aggregates, a node failover won't require transfer of those resources. Instead, only the network interfaces and volume ownership transfer to other nodes.
 * NVRAM commits still happen, but over the HA network instead of a direct connection.
-* Once volumes conduct the initial failover to the partner node, AFX will re-distribute the volumes across other surviving nodes in the cluster. This is made possible by zero-copy volumes moves.
+* Once volumes conduct the initial failover to the partner node, AFX will re-distribute the volumes across other surviving nodes in the cluster. This is made possible by zero-copy volume moves.
 * When the node is recovered, the volumes will move back to the original node.
 
 NetApp AFX already maintains performance balance across nodes in the cluster to keep a relatively even utilization, so when a failover happens and volumes are rebalanced, the node utilization should be roughly the same across the cluster.

@@ -16,6 +16,8 @@ To learn more about the information that is described in this document, review t
 
 * link:https://docs.netapp.com/us-en/ontap-afx/index.html[AFX documentation]
 
+* link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html[What's new in ONTAP 9.20.1 for AFX storage systems]
+
 * link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html[What's new in ONTAP 9.19.1 for AFX storage systems]
 
 * link:https://www.netapp.com/afx/[AFX product page]

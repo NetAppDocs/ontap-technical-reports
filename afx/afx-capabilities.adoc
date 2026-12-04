@@ -35,7 +35,7 @@ Some key network differences include:
 
 == Security
 
-NetApp AFX runs ONTAP, which means it uses the same security as ONTAP. All of the cryptomods are identical, which means that security certifications will be identical once the certification processes are completed. NetApp AFX also leverages the same support for security ciphers as unified ONTAP.
+NetApp AFX runs ONTAP, which means it uses the same security as ONTAP. NetApp AFX uses the same cryptographic modules as unified ONTAP. Because FIPS 140 validation applies to the cryptographic module rather than to the product, contact your NetApp account team for the current certification status of NetApp AFX. NetApp AFX also leverages the same support for security ciphers as unified ONTAP.
 
 In addition, NetApp AFX supports many of the security features provided by unified ONTAP, including (but not limited to):
 
@@ -56,7 +56,12 @@ For information on which certifications unified ONTAP has received (as well as o
 
 NetApp AFX leverages the same snapshot and replication technologies as unified ONTAP, with no major changes to the way these features work. In fact, AFX can replicate to and from unified ONTAP systems with the same link:https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html[rules and configurations^] you are familiar with.
 
-The only exception in AFX for replication has to do with FlexGroup volumes replicating to a unified ONTAP system. In that case, the destination unified ONTAP system must be running ONTAP 9.16.1 or later to provide Advanced Capacity Balancing support.
+AFX has a few replication considerations:
+
+* FlexGroup volumes that replicate to a unified ONTAP system require the destination to run ONTAP 9.16.1 or later for Advanced Capacity Balancing support.
+* SnapMirror active sync supports FlexVol volumes on 4-node AFX clusters only.
+* SnapMirror Synchronous is supported on AFX clusters of up to 24 nodes, and is not supported on volumes with large directory support enabled.
+* For other limits on larger clusters, see link:afx-architecture-cluster-scale.html#32-node-feature-exceptions[32-node feature exceptions].
 
 == Nondisruptive operations
 
