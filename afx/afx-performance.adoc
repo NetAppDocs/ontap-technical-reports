@@ -18,6 +18,8 @@ Each NetApp AFX storage node provides a specific amount of throughput for reads 
 
 Currently, the node types are link:https://www.netapp.com/media/142853-ds-3466-netapp-afx-datasheet.pdf[AFX 1K^] and link:https://www.netapp.com/media/142853-ds-3466-netapp-afx-datasheet.pdf[AFX 2K^] and provide throughput for reads and writes at roughly the amounts below*. As newer hardware is available to NetApp AFX, these limits may change.
 
+NOTE: Performance results on this page come from NetApp internal lab testing with controlled configurations and are not a performance guarantee. Actual results depend on hardware, network, client, and workload characteristics.
+
 * Performance numbers obtained using the link:https://github.com/breuner/elbencho[ElBencho^] benchmark tool and sequential read/write.
 
 NOTE: Maximum performance was reached using multiple clients reading and writing multiple files as shown in the link:#benchmark-results[Benchmark results] section below.
@@ -74,13 +76,13 @@ Unified ONTAP nodes require at least one set of disks per node and can have mult
 
 NetApp AFX presents all disk shelves to all nodes. Each shelf contains modules with 16 x 100GB RoCE-capable interfaces to increase the total amount of performance allowed per shelf. Because of this, you can saturate a single shelf with multiple nodes that will be reading and writing to the same set of disks.
 
-As of ONTAP 9.19.1, the node:shelf saturation ratio is at least 4:1, and 8:3 is possible.
+As of ONTAP 9.19.1, the node:shelf saturation ratio is at least 4:1, and 8:3 is possible. For 32-node clusters, the node-to-shelf ratio must not exceed 4:1 with TLC drives or 2:1 with QLC drives, with a minimum of 8 shelves.
 
 == Benchmark results
 
 The following section covers benchmark results using a NetApp AFX cluster with the following configuration parameters.
 
-* 4 nodes, 4 data interfaces
+* 4 AFX 1K nodes, 4 data interfaces
 * 2 shelves
 * ONTAP 9.19.1GA
 * NFSv4.2 (pNFS, session trunking)
@@ -91,7 +93,7 @@ The following section covers benchmark results using a NetApp AFX cluster with t
 * 4 Cisco C240 M8 servers, 2 port * 200GbE CX-7 cards, 80 threads
 * NFS mount options: rw,vers=4.2,rsize=1048576,wsize=1048576,trunkdiscovery,proto=tcp
 
-The configuration above achieved very near the maximum reads available to the 4-node cluster (~134GB/s) and was right at the maximum writes allowed per node (40GB/s).
+The configuration above achieved very near the maximum reads available to the 4-node cluster (~134GB/s of ~140GB/s) and was right at the maximum writes for the 4-node cluster (~40GB/s).
 
 NOTE: See the link:afx-performance-benchmarks.html[Performance benchmark tips] section for guidance on reproducing these results.
 
@@ -109,11 +111,17 @@ In media streaming workloads, a 4K movie is often split into tens of thousands o
 
 ONTAP provides a volume-level option (`-aggressive-readahead-mode`) to optimize these workloads. Starting in ONTAP 9.19.1, a new `cross_file_sequential_read` mode for aggressive readahead has been introduced on AFX to accelerate workloads with predictable I/O patterns across similar file types (for example, media rendering and streaming).
 
-cross_file_sequential_read predicts the next file to be read based on its name and begins readahead on those files before the client issues the read call. The prediction logic assumes that all files in a directory follow a naming pattern with a monotonically increasing numeric suffix (eg. file1, file2, file3). All files in the directory must follow this pattern, using either decimal or hexadecimal numbering. Filenames can be up to 255 characters long. The logic is extensionagnostic and generates the next set of filenames in the current directory based solely on the current filename. If a filename previously generated using base10 numbering does not exist in the directory, the names are regenerated using hexadecimal numbering. If none of the generated filenames exist, no prefetch is issued for that set. Prefetching resumes when the next client read is issued.
+cross_file_sequential_read predicts the next file to be read based on its name and begins readahead on those files before the client issues the read call. The prediction logic assumes that all files in a directory follow a naming pattern with a monotonically increasing numeric suffix (for example, file1, file2, file3). All files in the directory must follow this pattern, using either decimal or hexadecimal numbering. Filenames can be up to 255 characters long. The logic is extension-agnostic and generates the next set of filenames in the current directory based solely on the current filename. If a filename previously generated using base-10 (decimal) numbering does not exist in the directory, the names are regenerated using hexadecimal numbering. If none of the generated filenames exist, no prefetch is issued for that set. Prefetching resumes when the next client read is issued.
 
-With these options enabled, link:https://support.dvsus.com/hc/en-us/articles/212925466-How-to-use-frametest[frametest^] performance benchmarks were able to read 30,000 4K frames at 30 frames per second with 30 clients (NFSv3 and SMB3) and 34 clients (NFSv4.1), without a single dropped frame.
+In NetApp lab testing, with these options enabled, link:https://support.dvsus.com/hc/en-us/articles/212925466-How-to-use-frametest[frametest^] performance benchmarks were able to read 30,000 4K frames at 30 frames per second with 30 clients (NFSv3 and SMB3) and 34 clients (NFSv4.1), without a single dropped frame.
 
-While cross-file sequential read is primarily designed for media workloads, other readheavy workloads with predictable access patterns and file names - such as AI training and inference - can also benefit.
+While cross-file sequential read is primarily designed for media workloads, other read-heavy workloads with predictable access patterns and file names - such as AI training and inference - can also benefit.
+
+=== Adaptive cross-file sequential read in ONTAP 9.20.1
+
+In ONTAP 9.19.1, cross-file sequential read had to be configured manually on each volume, and it always prefetched a fixed number of files. ONTAP 9.20.1 adds an `adaptive_cross_file_sequential_read` mode that automatically detects directories that benefit from cross-file prefetching, and calculates how many files to prefetch at runtime based on the node's CPU, memory, and disk read bandwidth. New FlexVol and FlexGroup volumes created on ONTAP 9.20.1 use this mode by default on AFX and on AFF A1K, A90, A50, and A30 systems. Volumes created in 9.19.1 keep their existing `-aggressive-readahead-mode` setting after upgrade. Cross-file sequential read applies to NFS and SMB workloads.
+
+To disable it on a volume, set `-aggressive-readahead-mode none` (advanced privilege).
 
 === Considerations and caveats
 
@@ -132,7 +140,7 @@ Security for NFSv3 is also a bit lacking. The protocol requires multiple open fi
 While NFSv4.x has been around for over 20 years, there still hasn't been widespread adoption of it for a few reasons.
 
 * Complexity of identity management: Many environments don't have a name service infrastructure in place to properly take advantage of the name string and Kerberos security requirements in NFSv4.x.
-* Need for newer NFS clients: This concern is less pressing in today's modern NFS environments, as the further we get from the initial release date of NFSv4. Almost all currently used OS's include NFS clients with full NFsv4 support, but there are still legacy systems that may not have the necessary NFSv4.x packages. In fact, some applications still require use of older NFS versions.
+* Need for newer NFS clients: This concern is less pressing in today's modern NFS environments, as the further we get from the initial release date of NFSv4. Almost all currently used operating systems include NFS clients with full NFSv4 support, but there are still legacy systems that may not have the necessary NFSv4.x packages. In fact, some applications still require use of older NFS versions.
 * "If it ain't broke, don't fix it" mentality: Enterprise IT organizations are notoriously conservative in adoption of newer technologies – even ones that have been around for over 20 years. And if the current NFS version is working fine, why change?
 * Performance concerns: Performance of a stateful protocol like NFSv4.x has lagged behind stateless NFSv3 for much of the past 20 years. In the past, the performance impact often outweighed the NFSv4.x benefits.
 
@@ -142,9 +150,9 @@ Some architectural changes to ONTAP have provided a much needed performance boos
 
 Below is a high-level summary of some of those changes.
 
-==== Sequential read enhancement: NFSv4.1 30% better than NFSv3
+==== Sequential read enhancement: multipath IO for NFSv4.1
 
-ONTAP 9.18.1 introduces support for multipath IO with NFSv4.1. Rather than processing reads from the WAFL file system, MPIO shifts read operations into a network domain to be served in a multipath-safe manner. This approach reduces context switches, providing greater overall parallelism in sequential read traffic, as well as reducing the overhead from buffer management by bypassing WAFL. 
+ONTAP 9.18.1 introduces support for multipath IO with NFSv4.1. Rather than processing reads from the WAFL file system, MPIO shifts read operations into a network domain to be served in a multipath-safe manner. This approach reduces context switches, providing greater overall parallelism in sequential read traffic, as well as reducing the overhead from buffer management by bypassing WAFL. In ONTAP 9.18.1, this gave NFSv4.1 about a 30% sequential read advantage over NFSv3. Beginning with ONTAP 9.20.1, NFSv3 uses the same MPIO read path, and in NetApp lab testing NFSv3 reads on AFX matched or exceeded NFSv4.1 reads (see <<nfsv3-mpio-9201>>).
 
 ==== Random read enhancement for FlexGroup volumes: NFSv4.1 within 7% of NFSv3
 
@@ -161,6 +169,11 @@ NFSv4.1 traditionally serializes all OPEN and CLOSE operations, with a cluster n
 
 All of these changes – along with the architecture changes brought about in AFX – have made it possible to improve the overall NFSv4.1 performance in ONTAP 9.18.1.
 
+[[nfsv3-mpio-9201]]
+==== Multipath IO reads for NFSv3 in ONTAP 9.20.1
+
+In ONTAP 9.20.1, the MPIO read path that was introduced for NFSv4.1 in 9.18.1 also applies to NFSv3. MPIO determines large-block read throughput more than the NFS version does: in NetApp internal lab testing, large sequential reads improved by 38–48% for both NFSv3 and NFSv4.1 with MPIO. These results come from a controlled lab configuration and are not a performance guarantee. Actual gains depend on hardware, network, client, and workload characteristics, and your results may differ. MPIO falls back to the standard read path when the file's inode is not cached or the network threads are busy, so it provides less benefit for metadata-heavy workloads such as EDA and software builds.
+
 === Sequential IO results
 
 One of the areas where some modest performance improvements were seen was with sequential IO (ie, IO that is predictable and issued consecutively). In standard performance tests using fio, AFX running ONTAP 9.18.1 improved sequential read performance by nearly 30% and sequential write performance by 10%.
@@ -175,7 +188,7 @@ Even more impressive are the improvements with one of NFSv4.x's top performance 
 
 With the changes in AFX ONTAP 9.18.1, NFSv4.x performance for these types of workloads has improved substantially and has closed the gap on NFSv3 performance (within 15%).
 
-Our performance engineering teams compared performance of standard AI, EDA, and software build benchmarks and found massive gains from the previous ONTAP release.
+Our performance engineering teams compared performance of standard AI, EDA, and software build benchmarks and measured significant gains over the previous ONTAP release in NetApp lab testing.
 
 *NetApp AFX – NFSv4.1 metadata IO performance in NetApp AFX*
 

@@ -15,28 +15,28 @@ NetApp AFX uses larger RAID-TEC groups with fewer proportional parity drives and
 [[larger-raid-groups-fewer-parity-drives]]
 == Larger RAID groups, fewer parity drives
 
-ONTAP provides a blend of data protection and performance for disks via RAID groups – specifically RAID-TEC, which offers triple parity protection in the event of disk failures. RAID-TEC can survive up to three simultaneous drive failures in a RAID group. In unified ONTAP, RAID groups have a maximum disk count of 28, where 3 drives are spent on parity and 1 drive is reserved as a spare. As a result, 24 of the 28 drives are used for data operations/RAID stripes.
+ONTAP provides a blend of data protection and performance for disks via RAID groups – specifically RAID-TEC, which offers triple parity protection in the event of disk failures. RAID-TEC can survive up to three simultaneous drive failures in a RAID group. In unified ONTAP, each node builds its own RAID groups from the drives it owns, with 3 parity drives per RAID-TEC group, and also keeps at least one spare drive outside its RAID groups. Every node that owns drives therefore spends drives on both parity and spares.
 
 *Unified ONTAP RAID groups*
 
 image:image14.png["Image"]
 
-NetApp AFX still leverages RAID-TEC, but increases the RAID group size to 96 drives while only requiring 3 parity drives and 1 spare. Larger RAID groups deliver greater overall performance, while drive failure exposure is minimized by a combination of low failure rates for SSD, more evenly distributed operations across a larger set of drives, as well as improvements to rebuilds of data drives from parity in NetApp AFX.
+NetApp AFX still leverages RAID-TEC, but increases the RAID group size to 96 drives, with 3 parity drives per RAID group and a single spare shared by the whole Storage Availability Zone. Larger RAID groups deliver greater overall performance, while drive failure exposure is minimized by a combination of low failure rates for SSD, more evenly distributed operations across a larger set of drives, as well as improvements to rebuilds of data drives from parity in NetApp AFX.
 
 *NetApp AFX Storage Availability Zone RAID group*
 
 image:image15.png["Image"]
 
-The following table approximates the amount of usable raw capacity for 84 disks in unified ONTAP and NetApp AFX with varying drive sizes.
+The following table approximates the usable raw capacity for 96 drives (four fully populated shelves) in a 4-node unified ONTAP cluster, with one shelf, one RAID-TEC group, and one spare per node, and in a NetApp AFX cluster.
 
-*Approximate raw capacity comparison, 84 drives – Unified ONTAP and NetApp AFX*
+*Approximate raw capacity comparison, 96 drives – Unified ONTAP and NetApp AFX*
 
 [options="header"]
 |===
 | Drive size | Approximate raw capacity (Unified) | Approximate raw capacity (AFX)
-| 15.3TB | ~1101.6TB | ~1224TB (+122.4TB)
-| 30.6TB | ~2203.2TB | ~2448TB (+244.7TB)
-| 60.1TB | ~4327.2TB | ~4808TB (+480.8TB)
+| 15.3TB | ~1224TB | ~1407.6TB (+183.6TB)
+| 30.6TB | ~2448TB | ~2815.2TB (+367.2TB)
+| 61.4TB | ~4912TB | ~5648.8TB (+736.8TB)
 |===
 
 Additionally, RAID group management is automated by ONTAP, where newly added disks will be added to existing or new RAID groups without admin intervention. ONTAP also manages volume moves across nodes without needing to copy data.
